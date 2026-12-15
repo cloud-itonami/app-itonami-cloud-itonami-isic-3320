@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-3320
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.industrialmachineryinstallationcoordination.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-3320")
+  (:iri-base "https://itonami.cloud/ns/industrial-machinery-installation-coordination#")
+
+  (class :industrial-machinery-installation-coordination/InstallationProject
+    (:extends [:kotoba/Resource])
+    (:implements [:industrial-machinery-installation-coordination/DomainGovernedArtifact])
+    (:primary-key :industrial-machinery-installation-coordination/entityId)
+    (:required [:industrial-machinery-installation-coordination/entityId :industrial-machinery-installation-coordination/projectName :industrial-machinery-installation-coordination/siteLocation :industrial-machinery-installation-coordination/machineryCategory :industrial-machinery-installation-coordination/status])
+    (:invariant "Any proposal attempting equipment-control or commissioning-energization sign-off is hard-blocked by the Installation Governor and cannot be")
+    (:meaning "Safety gate enforcement"))
+
+  (class :industrial-machinery-installation-coordination/InstallationProposal
+    (:extends [:kotoba/Resource])
+    (:implements [:industrial-machinery-installation-coordination/DomainGovernedArtifact])
+    (:primary-key :industrial-machinery-installation-coordination/entityId)
+    (:required [:industrial-machinery-installation-coordination/entityId :industrial-machinery-installation-coordination/proposalType :industrial-machinery-installation-coordination/proposedWindow :industrial-machinery-installation-coordination/hazardFlags :industrial-machinery-installation-coordination/governorDecision])
+    (:invariant "The Installation Advisor (LLM) may only propose, schedule, flag, and log — it never issues an equipment-control command and never signs off")
+    (:meaning "Authority boundary"))
+
+  (class :industrial-machinery-installation-coordination/InstallationGovernorRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:industrial-machinery-installation-coordination/DomainGovernedArtifact])
+    (:primary-key :industrial-machinery-installation-coordination/entityId)
+    (:required [:industrial-machinery-installation-coordination/entityId :industrial-machinery-installation-coordination/allowlistEntry :industrial-machinery-installation-coordination/siteVerificationPassed :industrial-machinery-installation-coordination/liftPlanApproved :industrial-machinery-installation-coordination/unresolvedConcerns :industrial-machinery-installation-coordination/notificationLeadTimeHours :industrial-machinery-installation-coordination/lastEvaluatedAt])
+    (:invariant "Commissioning notifications must respect the configured notification lead time before dispatch; notifications sent with insufficient lead ti")
+    (:meaning "Timing constraint"))
+
+  (class :industrial-machinery-installation-coordination/RiggingHazardLog
+    (:extends [:kotoba/Resource])
+    (:implements [:industrial-machinery-installation-coordination/DomainGovernedArtifact])
+    (:primary-key :industrial-machinery-installation-coordination/entityId)
+    (:required [:industrial-machinery-installation-coordination/entityId :industrial-machinery-installation-coordination/hazardType :industrial-machinery-installation-coordination/severityLevel :industrial-machinery-installation-coordination/containmentAction :industrial-machinery-installation-coordination/resolved :industrial-machinery-installation-coordination/loggedAt])
+    (:invariant "A proposal cannot proceed past the governor gate while any unresolved concern count is greater than zero.")
+    (:meaning "Approval gate"))
+
+  (class :industrial-machinery-installation-coordination/CommissioningNotification
+    (:extends [:kotoba/Resource])
+    (:implements [:industrial-machinery-installation-coordination/DomainGovernedArtifact])
+    (:primary-key :industrial-machinery-installation-coordination/entityId)
+    (:required [:industrial-machinery-installation-coordination/entityId :industrial-machinery-installation-coordination/notificationType :industrial-machinery-installation-coordination/leadTimeHours :industrial-machinery-installation-coordination/delivered :industrial-machinery-installation-coordination/recipientRole :industrial-machinery-installation-coordination/sentAt])
+    (:invariant "Rigging hazard log entries and governor evaluation records are append-only audit ledger entries; once written they are never modified or del")
+    (:meaning "Record integrity"))
+
+  (class :industrial-machinery-installation-coordination/InstallationPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:industrial-machinery-installation-coordination/DomainGovernedArtifact])
+    (:primary-key :industrial-machinery-installation-coordination/entityId)
+    (:required [:industrial-machinery-installation-coordination/entityId :industrial-machinery-installation-coordination/phaseName :industrial-machinery-installation-coordination/phaseOrder :industrial-machinery-installation-coordination/phaseStatus :industrial-machinery-installation-coordination/startedAt :industrial-machinery-installation-coordination/completedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Discrete phase within an installation project tracking progress through the coordination workflow."))
+
+  (relation :industrial-machinery-installation-coordination/projectHasProposal
+    (:from :industrial-machinery-installation-coordination/InstallationProject)
+    (:to :industrial-machinery-installation-coordination/InstallationProposal)
+    (:foreign-key :industrial-machinery-installation-coordination/entityId))
+
+  (relation :industrial-machinery-installation-coordination/proposalEvaluatedByGovernor
+    (:from :industrial-machinery-installation-coordination/InstallationProposal)
+    (:to :industrial-machinery-installation-coordination/InstallationGovernorRecord)
+    (:foreign-key :industrial-machinery-installation-coordination/entityId))
+
+  (relation :industrial-machinery-installation-coordination/projectHasPhase
+    (:from :industrial-machinery-installation-coordination/InstallationProject)
+    (:to :industrial-machinery-installation-coordination/InstallationPhase)
+    (:foreign-key :industrial-machinery-installation-coordination/entityId))
+
+  (relation :industrial-machinery-installation-coordination/phaseHasHazardLog
+    (:from :industrial-machinery-installation-coordination/InstallationPhase)
+    (:to :industrial-machinery-installation-coordination/RiggingHazardLog)
+    (:foreign-key :industrial-machinery-installation-coordination/entityId))
+
+  (relation :industrial-machinery-installation-coordination/governorTriggersNotification
+    (:from :industrial-machinery-installation-coordination/InstallationGovernorRecord)
+    (:to :industrial-machinery-installation-coordination/CommissioningNotification)
+    (:foreign-key :industrial-machinery-installation-coordination/entityId))
+
+  (action :industrial-machinery-installation-coordination/submit-installation-proposal
+    (:target :industrial-machinery-installation-coordination/InstallationProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submit a new installation proposal for governor evaluation. Proposal-only; no equipment-control authority is exercised."))
+
+  (action :industrial-machinery-installation-coordination/evaluate-governor-decision
+    (:target :industrial-machinery-installation-coordination/InstallationGovernorRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Run the closed-op-allowlist evaluation against a proposal, checking site-verification, lift-plan-approval, and unresolved-concern gates."))
+
+  (action :industrial-machinery-installation-coordination/log-rigging-hazard
+    (:target :industrial-machinery-installation-coordination/RiggingHazardLog)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a rigging hazard observation in the audit ledger with severity and containment action."))
+
+  (action :industrial-machinery-installation-coordination/dispatch-commissioning-notification
+    (:target :industrial-machinery-installation-coordination/CommissioningNotification)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Send a commissioning-test dispatch notification respecting the required lead time. Does not sign off on energization."))
+
+  (action :industrial-machinery-installation-coordination/advance-installation-phase
+    (:target :industrial-machinery-installation-coordination/InstallationPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transition an installation phase to the next status in the coordination workflow."))
+
+)
