@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { InstallationPhase } from './InstallationPhase.js';
+import type { Isic3320ConceptNode } from './Isic3320ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RiggingHazardLog {
+export namespace Isic3320CrosswalkEdge {
   export type PropertyKeys =
-    | 'containmentAction'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hazardType'
-    | 'loggedAt'
-    | 'resolved'
-    | 'severityLevel'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentPhase: $SingleLinkAccessor<InstallationPhase>;
+    readonly sourceConcept: $SingleLinkAccessor<Isic3320ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ContainmentAction'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly containmentAction: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,15 +58,15 @@ export namespace RiggingHazardLog {
     /**
      *   property status: active
      *
-     *   display name: 'EgressPermitted'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EgressPermitted'
      */
-    readonly entityId: $PropType['string'];
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +82,33 @@ export namespace RiggingHazardLog {
     /**
      *   property status: active
      *
-     *   display name: 'HazardType'
+     *   display name: 'MappingRelation'
      */
-    readonly hazardType: $PropType['string'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LoggedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly loggedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Resolved'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly resolved: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SeverityLevel'
+     *   display name: 'TargetConceptCode'
      */
-    readonly severityLevel: $PropType['integer'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +124,35 @@ export namespace RiggingHazardLog {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RiggingHazardLog, RiggingHazardLog.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic3320CrosswalkEdge, Isic3320CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RiggingHazardLog.Props = keyof RiggingHazardLog.Props,
-  > = $Osdk.Instance<RiggingHazardLog, OPTIONS, K>;
+    K extends keyof Isic3320CrosswalkEdge.Props = keyof Isic3320CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isic3320CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RiggingHazardLog.Props = keyof RiggingHazardLog.Props,
+    K extends keyof Isic3320CrosswalkEdge.Props = keyof Isic3320CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RiggingHazardLog extends $ObjectTypeDefinition {
+export interface Isic3320CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RiggingHazardLog';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isic3320CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RiggingHazardLog.ObjectSet;
-    props: RiggingHazardLog.Props;
-    linksType: RiggingHazardLog.Links;
-    strictProps: RiggingHazardLog.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'RiggingHazardLog';
-    description: 'Audit ledger entry recording rigging hazard containment observations and containment actions.';
-    displayName: 'Rigging Hazard Log';
+    objectSet: Isic3320CrosswalkEdge.ObjectSet;
+    props: Isic3320CrosswalkEdge.Props;
+    linksType: Isic3320CrosswalkEdge.Links;
+    strictProps: Isic3320CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isic3320CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISIC-3320 concepts to external registries.';
+    displayName: 'ISIC-3320 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +160,30 @@ export interface RiggingHazardLog extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentPhase: $ObjectMetadata.Link<InstallationPhase, false>;
+      sourceConcept: $ObjectMetadata.Link<Isic3320ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ContainmentAction'
+       *   display name: 'CanonicalTargetId'
        */
-      containmentAction: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,15 +193,15 @@ export interface RiggingHazardLog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EgressPermitted'
+       *   display name: 'CrosswalkEdgeId'
        */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EgressPermitted'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +217,33 @@ export interface RiggingHazardLog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HazardType'
+       *   display name: 'MappingRelation'
        */
-      hazardType: $PropertyDef<'string', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LoggedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      loggedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Resolved'
+       *   display name: 'RepositoryAnchorId'
        */
-      resolved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SeverityLevel'
+       *   display name: 'TargetConceptCode'
        */
-      severityLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,21 +257,21 @@ export interface RiggingHazardLog extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.RiggingHazardLog';
+    rid: 'ri.Isic3320CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const RiggingHazardLog = {
+export const Isic3320CrosswalkEdge = {
   type: 'object',
-  apiName: 'RiggingHazardLog',
+  apiName: 'Isic3320CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RiggingHazardLog',
+    rid: 'ri.Isic3320CrosswalkEdge',
   },
-} satisfies RiggingHazardLog & { internalDoNotUseMetadata: { rid: string } } as RiggingHazardLog;
+} satisfies Isic3320CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isic3320CrosswalkEdge;
